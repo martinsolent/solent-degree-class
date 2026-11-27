@@ -10,6 +10,10 @@ The whole app is one file, [`index.html`](index.html), written in plain HTML, CS
 
 > **A rough guide, not the official calculation.** This calculator gives students a rough idea of where their degree is heading. They should also use the university's official degree calculation spreadsheets to check their results. Only the exam board decides a student's final classification, and all marks are provisional until it has confirmed them.
 
+## Video walkthrough
+
+A narrated walkthrough (2 minutes 26 seconds) plays near the top of the app page, just under the disclaimer. It goes through setting credits, typing marks, leaving marks still to come blank, the projected class and what's needed, working out a mark from assessment grades, the final classification, saving the JSON file and the top-up option. The disclaimer opens and closes the video and runs along the bottom throughout. You can also [download the MP4](outputs/degree-classification-calculator-walkthrough.mp4) to use elsewhere, for example in Moodle or a lecture.
+
 ## Background
 
 Working out a degree classification at Solent isn't a simple average. Only the second and third years (Levels 5 and 6) count, and the classification mark is built from two parts: the best 100 credits at Level 6, and the best 100 credits left over from both years. Which modules land in which part depends on every other mark, so students only get a clear picture once most of their marks are in. The university's own guidance describes this as working backwards.
@@ -57,6 +61,7 @@ The classification mark is the average of the best 100 credits at Level 6 (secti
 
 ## What it does
 
+- **Video walkthrough** near the top of the page.
 - **Simple mark entry.** Each year starts with six 20 credit rows. Students type a mark into each row; a module name is optional. A 40 or 60 credit module is one click, and rows can be added or removed.
 - **No sorting.** Marks can go in any order. The calculator checks every combination of whole modules and picks the best 100 credits itself, so there's no yellow box to get right.
 - **Credit check.** A running total for each year turns green at 120 credits. Nothing is calculated until both years add up.
@@ -105,6 +110,8 @@ The calculations, JSON download and file loading all work offline. The PDF and s
 ## Files
 
 - `index.html`: the whole app (layout, styling and logic)
+- `outputs/degree-classification-calculator-walkthrough.mp4`: the narrated walkthrough video shown on the page
+- `outputs/walkthrough-poster.jpg`: the still shown on the video before it plays
 - `verification.html`: the verification report
 - `degree-classification-calculator-verification.md`: the same report in Markdown
 - `README.md`: this file
