@@ -124,6 +124,9 @@
     .mod-item { border-radius: 6px; }
     .mod-item.open { background: var(--bg); border: 1px solid var(--border); padding: 0.6rem; margin: 0 -0.6rem; }
 
+    .credit-fixed { display: flex; align-items: center; justify-content: center; gap: 0.4rem; height: 100%; min-height: 32px;
+      border: 1px dashed var(--border-hi); border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 600; color: var(--green); }
+    .credit-fixed span { font-family: 'DM Sans', sans-serif; font-weight: 500; color: var(--muted); }
     .credit-toggle { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px; gap: 3px; }
     .credit-toggle button {
       flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 500;
@@ -361,7 +364,7 @@
       <details class="intro" id="introDetails" open>
         <summary>How it works</summary>
         <ol class="intro-steps">
-          <li><strong>Check your credits.</strong> Most modules are 20 credits, so that's already set. If you have a 40 or 60 credit module (a final year project, say), click 40 or 60 on that row and remove a spare row. Each year needs to add up to 120 credits.</li>
+          <li><strong>Check your credits.</strong> Most modules are 20 credits, so that's already set. Your Level 6 final project is a double module, so it's fixed at 40 credits and you'll have five modules in your final year. If any other module has a different credit value, click the right value on that row. Each year needs to add up to 120 credits.</li>
           <li><strong>Type in each module mark</strong> you've had back. Leave a mark empty if you're still waiting for it. You don't need to sort anything: the calculator works out which modules count.</li>
           <li><strong>Only got the assessment grades?</strong> Click <strong>%</strong> on a row to work out the module mark from each assessment's grade and weighting (for example 70% exam, 30% coursework).</li>
           <li><strong>Save your progress.</strong> Click <strong>JSON</strong> under your results and keep the file. Next time, click <strong>Load saved results</strong> and pick up where you left off.</li>
@@ -390,7 +393,7 @@
             <li><span class="tag bg-green">70%</span> the average of your <strong>best 100 credits at Level 6</strong></li>
             <li><span class="tag bg-yellow">30%</span> the average of your <strong>best 100 credits from what's left</strong> at Levels 5 and 6 together</li>
           </ul>
-          <p>Only whole modules count, and each average is credit-weighted, so a 40 credit module counts twice as much as a 20 credit one. With six 20 credit modules in each year, your weakest Level 6 module drops into the 30% group, and your two weakest marks out of everything left over aren't used at all.</p>
+          <p>Only whole modules count, and each average is credit-weighted, so your 40 credit final project counts twice as much as a 20 credit module. With the usual pattern (six 20 credit modules at Level 5, and the 40 credit project plus four 20 credit modules at Level 6), your weakest 20 credit Level 6 module drops into the 30% group, and your two weakest marks out of everything left over aren't used at all.</p>
           <p>The classification mark (to two decimal places) gives your degree class:</p>
           <div class="bounds">
             <span class="num">69.50 or more</span><span>First Class (1st)</span>
@@ -494,7 +497,8 @@
   const LEVEL_CREDITS = 120;
   const COUNT_CREDITS = 100;
   const MAX_ROWS = 8;
-  const CREDIT_OPTIONS = [20, 40, 60];
+  const CREDIT_OPTIONS = [20, 30, 40];
+  const PROJECT_CREDITS = 40;   // every Level 6 has a 40 credit final project (double module)
   const MAX_ASSESS = 4;
   const PASS_MARK = 40;
   const LEVEL_NAMES = { 5: 'Second year', 6: 'Final year' };
@@ -513,7 +517,7 @@
   /* ── Pure calculation (no page needed) ── */
 
   // Best whole-module set worth exactly `target` credits. Every combination is
-  // checked, so 40 and 60 credit modules are handled properly. If no set adds up
+  // checked, so 30 and 40 credit modules are handled properly. If no set adds up
   // exactly, the smallest set over the target is used and `exact` is false.
   function bestSubset(items, target = COUNT_CREDITS) {
     const n = items.length;
@@ -572,11 +576,20 @@
   let lastResult = null;
 
   function newAssessments() { return [{ weight: '', grade: '' }, { weight: '', grade: '' }]; }
-  function newModule(credits = 20, mark = '', name = '') {
-    return { id: nextId++, name, credits, mark: String(mark), open: false, assessments: newAssessments() };
+  function newModule(credits = 20, mark = '', name = '', fixed = false) {
+    return { id: nextId++, name, credits, mark: String(mark), open: false, fixed, assessments: newAssessments() };
   }
+  function newProject(mark = '', name = '') { return newModule(PROJECT_CREDITS, mark, name, true); }
+  // Level 5: six 20 credit modules. Level 6: the 40 credit final project plus four 20 credit modules.
   function freshLevels() {
-    return { 5: Array.from({ length: 6 }, () => newModule()), 6: Array.from({ length: 6 }, () => newModule()) };
+    return { 5: Array.from({ length: 6 }, () => newModule()), 6: [newProject(), ...Array.from({ length: 4 }, () => newModule())] };
+  }
+  // Make sure Level 6 starts with the fixed 40 credit project row
+  function ensureProject(list) {
+    if (list.some(m => m.fixed)) return list;
+    const i = list.findIndex(m => m.credits === PROJECT_CREDITS);
+    if (i >= 0) { const [p] = list.splice(i, 1); p.fixed = true; return [p, ...list]; }
+    return [newProject(), ...list];
   }
   function activeLevels() { return state.mode === 'topup' ? [6] : [5, 6]; }
   function findModule(id) {
@@ -629,14 +642,16 @@
       <div class="mod-item ${m.open ? 'open' : ''}" data-id="${m.id}">
         <div class="mod-row">
           <div class="name-cell">
-            <input type="text" id="${p}-name" data-field="name" value="${esc(m.name)}" placeholder="Level ${lv} module ${i + 1}" aria-label="Level ${lv} module ${i + 1} name" />
+            <input type="text" id="${p}-name" data-field="name" value="${esc(m.name)}" placeholder="${m.fixed ? 'Final project / dissertation' : `Level ${lv} module ${i + 1}`}" aria-label="${m.fixed ? 'Final project' : `Level ${lv} module ${i + 1}`} name" />
           </div>
-          <div class="credit-toggle" role="group" aria-label="Credits">
+          ${m.fixed
+            ? `<div class="credit-fixed" title="The final project is a double module, always 40 credits">40 <span>project</span></div>`
+            : `<div class="credit-toggle" role="group" aria-label="Credits">
             ${CREDIT_OPTIONS.map(c => `<button data-action="credits" data-c="${c}" class="${m.credits === c ? 'active' : ''}" aria-pressed="${m.credits === c}">${c}</button>`).join('')}
-          </div>
+          </div>`}
           <input type="number" class="mark-input" id="${p}-mark" data-field="mark" min="0" max="100" step="1" inputmode="numeric" value="${esc(m.mark)}" placeholder="–" aria-label="Level ${lv} module ${i + 1} mark" />
           <button class="icon-btn helper ${m.open ? 'active' : ''}" data-action="helper" title="Work out the mark from assessment grades" aria-label="Work out the mark from assessment grades" aria-expanded="${m.open}">%</button>
-          <button class="icon-btn remove" data-action="remove" ${count <= 1 ? 'disabled' : ''} title="Remove this module" aria-label="Remove this module">✕</button>
+          <button class="icon-btn remove" data-action="remove" ${count <= 1 || m.fixed ? 'disabled' : ''} title="${m.fixed ? 'The final project can\'t be removed' : 'Remove this module'}" aria-label="Remove this module">✕</button>
         </div>
         ${helper}
       </div>`;
@@ -720,8 +735,8 @@
     const item = btn.closest('.mod-item');
     if (!item) return;
     const { m, lv } = findModule(parseInt(item.dataset.id));
-    if (action === 'credits') m.credits = parseInt(btn.dataset.c);
-    if (action === 'remove') state.levels[lv] = state.levels[lv].filter(x => x !== m);
+    if (action === 'credits' && !m.fixed) m.credits = parseInt(btn.dataset.c);
+    if (action === 'remove' && !m.fixed) state.levels[lv] = state.levels[lv].filter(x => x !== m);
     if (action === 'helper') m.open = !m.open;
     if (action === 'a-add' && m.assessments.length < MAX_ASSESS) m.assessments.push({ weight: '', grade: '' });
     if (action === 'a-remove' && m.assessments.length > 1) m.assessments.splice(parseInt(btn.dataset.i), 1);
@@ -756,7 +771,7 @@
       mode: 'standard',
       levels: {
         5: l5.map((mk, i) => newModule(20, mk, `Example L5 module ${i + 1}`)),
-        6: l6.map(([mk, c], i) => newModule(c, mk, i === 0 ? 'Example project (40 credits)' : `Example L6 module ${i + 1}`))
+        6: l6.map(([mk, c], i) => i === 0 ? newProject(mk, 'Example final project') : newModule(c, mk, `Example L6 module ${i + 1}`))
       }
     };
     render();
@@ -1011,8 +1026,9 @@
               m.assessments = x.assessments.slice(0, MAX_ASSESS).map(a => ({ weight: String(a.weight ?? ''), grade: String(a.grade ?? '') }));
             }
             return m;
-          }) : Array.from({ length: 6 }, () => newModule());
+          }) : freshLevels()[lv];
         });
+        levels[6] = ensureProject(levels[6]);
         state = { mode: data.mode === 'topup' ? 'topup' : 'standard', levels };
         render();
         setLoadStatus(`Loaded your marks from ${file.name}. Add any new marks below.`, true);

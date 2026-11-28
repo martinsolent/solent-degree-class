@@ -24,7 +24,7 @@ The university gives students several things to help:
 - a slide deck and narrated video explaining the method with a worked example
 - the Standard Undergraduate Degree Calculator, an Excel spreadsheet, with a video showing how to fill it in
 
-The spreadsheet works, but it asks a lot of students. They have to put their lowest 20 credit Level 6 module in a particular yellow cell, and if they put it somewhere else the result is wrong. Blank marks count as zero, so a half-filled sheet shows a misleadingly low class. It can't take 40 or 60 credit modules at Level 5 (students are sent to separate versions), and it doesn't cover top-up degrees.
+The spreadsheet works, but it asks a lot of students. They have to put their lowest 20 credit Level 6 module in a particular yellow cell, and if they put it somewhere else the result is wrong. Blank marks count as zero, so a half-filled sheet shows a misleadingly low class. It can't take a 40 credit module at Level 5 (students are sent to separate versions), and it doesn't cover top-up degrees.
 
 This calculator applies the same rules but takes the sorting and setting up away from the student.
 
@@ -40,7 +40,7 @@ classification mark = 0.7 × (average of best 100 credits at Level 6)
 ```
 
 - Only whole modules count, and each average is weighted by credits, so a 40 credit module counts twice as much as a 20 credit one.
-- With six 20 credit modules in each year, the weakest Level 6 module drops into the 30% group, and the two weakest marks of everything left over aren't used at all.
+- Every Level 6 includes a 40 credit final project (a double module), so students usually take five modules in their final year. With the usual pattern (six 20 credit modules at Level 5; the project plus four 20 credit modules at Level 6), the weakest 20 credit Level 6 module drops into the 30% group, and the two weakest marks of everything left over aren't used at all.
 - Averages are worked out to two decimal places.
 - Level 4 doesn't count. Like the university spreadsheet, the calculator assumes all Level 4 modules have been passed.
 
@@ -62,7 +62,7 @@ The classification mark is the average of the best 100 credits at Level 6 (secti
 ## What it does
 
 - **Video walkthrough** near the top of the page.
-- **Simple mark entry.** Each year starts with six 20 credit rows. Students type a mark into each row; a module name is optional. A 40 or 60 credit module is one click, and rows can be added or removed.
+- **Simple mark entry.** Level 5 starts with six 20 credit rows. Level 6 starts with the final project, fixed at 40 credits and always included, plus four 20 credit rows. Students type a mark into each row; a module name is optional. If another module has a different credit value it can be changed with one click, and rows can be added or removed.
 - **No sorting.** Marks can go in any order. The calculator checks every combination of whole modules and picks the best 100 credits itself, so there's no yellow box to get right.
 - **Credit check.** A running total for each year turns green at 120 credits. Nothing is calculated until both years add up.
 - **Marks still to come.** Empty marks count as pending, not zero. The results show a projected class, assuming the student keeps their current average, and a table of the average they'd need in the remaining credits for each class.
@@ -79,14 +79,14 @@ The classification mark is the average of the best 100 credits at Level 6 (secti
 
 The calculator was checked against every document the university provides: the regulations, the slides, both videos and the spreadsheet.
 
-- The university spreadsheet was run in LibreOffice and filled in by script with 1,502 sets of marks, including the worked examples from both videos. The calculator matched it every time, on the Level 6 average, the remaining-credits average, the overall mark and the class.
-- A further 600 sets of marks used course shapes the spreadsheet can't take (40 and 60 credit modules at Level 5, top-up degrees). These were checked against a separate implementation written straight from the regulations, and all 600 matched.
+- The university spreadsheet was run in LibreOffice and filled in by script with 1,502 sets of marks, all using the standard pattern (six 20 credit modules at Level 5; the 40 credit dissertation plus four 20 credit modules at Level 6) and including the worked examples from both videos. The calculator matched it every time, on the Level 6 average, the remaining-credits average, the overall mark and the class.
+- A further 600 sets of marks used course shapes the spreadsheet can't take (40 credit modules at Level 5) and the top-up method. These were checked against a separate implementation written straight from the regulations, and all 600 matched.
 
-The [verification report](verification.html) has the details, including the cases where the spreadsheet gives a different answer because it's been filled in wrongly. There's also a [Markdown version](degree-classification-calculator-verification.md).
+The [verification report](verification.html) has the details, including the cases where the spreadsheet gives a different answer because it's been filled in wrongly.
 
 ## Using it through the year
 
-1. Open the page and check the credits for each year. Change any 40 or 60 credit modules and remove spare rows until each year shows 120.
+1. Open the page and check the credits for each year. The Level 6 final project is already set at 40 credits, and the other modules at 20. Each year should show 120.
 2. Type in the marks you have. Leave the rest empty.
 3. Click **JSON** under the results and keep the file somewhere safe, such as OneDrive.
 4. When more results come out, open the page, click **Load saved results (.json)**, add the new marks and save a new JSON file.
@@ -96,7 +96,7 @@ The site doesn't keep a copy of anything. If the JSON file is lost, the marks ha
 ## Limits
 
 - It's a guide only. It doesn't apply compensation, resits, deferrals or exam board decisions.
-- If a student's Level 6 credits can't make exactly 100 from whole modules (three 40 credit modules, say), the regulations don't say what happens. The calculator uses the nearest larger set and tells the student to check with the Student Achievement Team.
+- If a student's modules can't make exactly 100 credits from whole modules, the regulations don't say what happens. The calculator uses the nearest larger set and tells the student to check with the Student Achievement Team.
 - Integrated master's and foundation degrees aren't covered.
 
 For help with their classification, students can contact the Student Achievement Team at student.achievement@solent.ac.uk.
@@ -113,5 +113,4 @@ The calculations, JSON download and file loading all work offline. The PDF and s
 - `outputs/degree-classification-calculator-walkthrough.mp4`: the narrated walkthrough video shown on the page
 - `outputs/walkthrough-poster.jpg`: the still shown on the video before it plays
 - `verification.html`: the verification report
-- `degree-classification-calculator-verification.md`: the same report in Markdown
 - `README.md`: this file

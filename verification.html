@@ -35,7 +35,7 @@
 <div class="wrap">
   <header>
     <h1>Degree Classification Calculator: verification against Solent's documentation</h1>
-    <p class="meta">27 November 2026 · Marty · <a href="index.html">Open the calculator</a> · <a href="README.md">README</a></p>
+    <p class="meta">27 November 2026 (updated 28 November 2026) · Marty · <a href="index.html">Open the calculator</a> · <a href="README.md">README</a></p>
   </header>
   <div class="verdict"><strong>Result:</strong> the calculator matched the university's spreadsheet in all 1,502 test cases, and a separate implementation of the regulations in a further 600.</div>
 <h2>Summary</h2>
@@ -43,12 +43,12 @@
 <ul>
 <li><strong>1,502 sets of marks</strong> went through both the real spreadsheet (recalculated in LibreOffice) and the calculator's code. All 1,502 gave the same Level 6 average, the same remaining-credits average, the same overall mark and the same degree class. The largest difference was 0.00000000000001, which is floating-point noise.</li>
 <li>These included both worked examples from the folder: the method video and slides example (71.00, First) and the spreadsheet video example (60.78, 2:1). Both match.</li>
-<li>Two cases landed exactly on 69.50 and 26 within 0.1 of a boundary. Both tools gave the same class every time.</li>
-<li>A further <strong>600 sets of marks</strong> used course shapes the spreadsheet can't take, such as 40 or 60 credit modules at Level 5. A separate implementation written straight from the regulations agreed with the calculator in all 600, for both standard and top-up degrees.</li>
+<li>Two cases landed exactly on a boundary (one on 69.50, one on 59.50) and 26 within 0.1 of one. Both tools gave the same class every time.</li>
+<li>A further <strong>600 sets of marks</strong> used course shapes the spreadsheet can't take, such as a 40 credit module at Level 5. A separate implementation written straight from the regulations agreed with the calculator in all 600, for both standard and top-up degrees.</li>
 </ul>
 <p>The calculator does differ from the spreadsheet in a few deliberate ways, set out below. None of them changes the result when the spreadsheet is filled in correctly.</p>
 <h2>What was checked</h2>
-<p>Every file in the degree_class folder was read or watched, using the captions built into both videos.</p>
+<p>Every university file supplied for this project was read or watched, using the captions built into both videos.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -152,11 +152,11 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>About two decimal places.</strong> With 20, 40 and 60 credit modules and whole-number marks, both averages are always multiples of 0.2, so the overall mark is always a multiple of 0.02. That means the spreadsheet's unrounded figure and the calculator's 2 dp figure are always identical, which the testing confirmed.</p>
+<p><strong>About two decimal places.</strong> With 20 and 40 credit modules and whole-number marks, both averages are always multiples of 0.2, so the overall mark is always a multiple of 0.02. That means the spreadsheet's unrounded figure and the calculator's 2 dp figure are always identical, which the testing confirmed.</p>
 <h2>Testing against the university spreadsheet</h2>
 <p>The university's own .xlsx file was opened in LibreOffice and driven by a script, so its real formulas did the work. The same marks were then run through the calculator file that's in your folder, inside a browser.</p>
 <ol>
-<li>1,502 sets of marks were generated: the two worked examples plus 1,500 random students. Level 5 was six 20 credit modules (the only shape the spreadsheet accepts). Level 6 was six 20s, a 40 plus four 20s, or a 60 plus three 20s, about 500 of each.</li>
+<li>1,502 sets of marks were generated: the two worked examples plus 1,500 random students. Level 5 was six 20 credit modules (the only shape the spreadsheet accepts). Level 6 was the 40 credit dissertation plus four 20 credit modules, the standard pattern.</li>
 <li>Each set was typed into the spreadsheet the way the instructions say, with the lowest 20 credit Level 6 mark in the yellow box, and the sheet was recalculated. The results were read from the green, yellow, overall and classification cells.</li>
 <li>The same marks went into the calculator in any order.</li>
 <li>Every figure was compared.</li>
@@ -191,10 +191,10 @@
 </tr>
 <tr>
 <td>Spread of classes tested</td>
-<td>477 firsts, 509 2:1s, 329 2:2s, 183 thirds, 4 below honours</td>
+<td>466 firsts, 501 2:1s, 339 2:2s, 192 thirds, 4 below honours</td>
 </tr>
 <tr>
-<td>Exactly on a boundary (69.50)</td>
+<td>Exactly on a boundary (69.50 and 59.50)</td>
 <td>2, same class in both</td>
 </tr>
 </tbody>
@@ -233,7 +233,7 @@
 <p>The folder has no top-up spreadsheet, so there's nothing from the university to test it against directly. The evidence is:</p>
 <ul>
 <li>The top-up mark is the same number as the green "best 100 credits at Level 6" figure. That figure matched the spreadsheet's green cell in all 1,502 tests.</li>
-<li>The 600 extra test cases checked top-up results against the separate implementation written from section 25.1. All 600 matched, including Level 6 shapes with two 40s, or a 60 and a 40.</li>
+<li>The 600 extra test cases checked top-up results against the separate implementation written from section 25.1. All 600 matched.</li>
 <li>For the spreadsheet video's student, top-up gives 60.60 (2:1), which is the green figure shown in the video.</li>
 </ul>
 <h2>Where the calculator deliberately differs</h2>
@@ -258,7 +258,7 @@
 <td>Treats it as pending. Shows the projected mark (61.34, 2:1) and the average needed in the remaining credits for each class.</td>
 </tr>
 <tr>
-<td>40 or 60 credit module at Level 5</td>
+<td>40 credit module at Level 5</td>
 <td>Can't be entered; students are sent to alternative spreadsheets</td>
 <td>Handled on the same page, checked by the 600 extra tests</td>
 </tr>
@@ -273,7 +273,7 @@
 <h2>Limits and caveats</h2>
 <ul>
 <li>Like the spreadsheet, the calculator is a guide only. It doesn't apply compensation, resits, deferrals or exam board discretion, and it says all marks are provisional.</li>
-<li>If a student's Level 6 credits can't make exactly 100 from whole modules (three 40 credit modules, say), the regulations don't say what happens. The calculator uses the nearest larger set and tells the student to check with the Student Achievement Team. The spreadsheet can't take this case at all.</li>
+<li>If a student's credits can't make exactly 100 from whole modules, the regulations don't say what happens. The calculator uses the nearest larger set and tells the student to check with the Student Achievement Team. The spreadsheet can't take this case at all.</li>
 <li>Integrated master's degrees (section 27) and foundation degrees aren't covered by either tool.</li>
 <li>The spreadsheet was recalculated in LibreOffice rather than Excel. LibreOffice imported every formula intact (IFS, LARGE across two ranges, the array sums), and its results for both video examples match what Excel shows in the video, so the two should agree.</li>
 </ul>
